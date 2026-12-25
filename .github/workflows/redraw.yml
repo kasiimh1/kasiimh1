@@ -1,0 +1,22 @@
+name: Redraw the dots
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node draw.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if anything changed
+        run: |
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Redraw the dots'
+          git push
